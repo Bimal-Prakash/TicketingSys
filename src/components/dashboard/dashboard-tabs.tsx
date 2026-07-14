@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
+import { useState, useTransition, useEffect } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { ReactNode } from "react";
 import type { ActiveTab, TicketCounts } from "@/types/ticket.types";
@@ -15,17 +16,28 @@ export function DashboardTabs({ activeTab, counts, children }: DashboardTabsProp
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const [isPending, startTransition] = useTransition();
+  const [optimisticTab, setOptimisticTab] = useState<string>(activeTab);
+
+  useEffect(() => {
+    setOptimisticTab(activeTab);
+  }, [activeTab]);
+
   const handleTabChange = (value: string) => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", encodeURIComponent(value));
-    
-    // Default route for tabs is now /tickets
-    router.push(`/tickets?${params.toString()}`);
+    setOptimisticTab(value);
+    startTransition(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("tab", encodeURIComponent(value));
+      router.push(`/tickets?${params.toString()}`);
+    });
   };
 
   return (
-    <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-      <div className="border-b">
+    <Tabs value={optimisticTab} onValueChange={handleTabChange} className="space-y-4">
+      <div className="border-b relative">
+        {isPending && (
+          <div className="absolute top-0 left-0 h-[2px] bg-primary animate-pulse w-full z-20"></div>
+        )}
         <TabsList className="w-full justify-start rounded-none border-b-0 bg-transparent p-0">
           <TabsTrigger
             value="Open"
