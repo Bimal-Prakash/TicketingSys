@@ -1,32 +1,17 @@
 import { format } from "date-fns";
-import { getTicketsByStatus } from "@/services/ticket.service";
 import type { ActiveTab } from "@/types/ticket.types";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { AcceptTicketButton } from "./accept-ticket-button";
 import { CompleteTicketDialog } from "./complete-ticket-dialog";
 import Link from "next/link";
 
-export async function TicketList({ 
+export function TicketList({ 
   status,
-  search,
-  priority,
-  developer,
-  userId
+  tickets
 }: { 
   status: ActiveTab;
-  search?: string;
-  priority?: string;
-  developer?: string;
-  userId?: string;
+  tickets: Record<string, unknown>[];
 }) {
-  const { data: ticketsData, error } = await getTicketsByStatus(status, { search, priority, developer, userId });
-
-  if (error || !ticketsData) {
-    return <div className="text-destructive p-4">Failed to load tickets.</div>;
-  }
-
-  const tickets = ticketsData as unknown as Record<string, unknown>[];
-
   if (tickets.length === 0) {
     return (
       <Card>

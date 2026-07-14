@@ -4,11 +4,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { DashboardTabs } from "@/components/dashboard/dashboard-tabs";
-import { TicketFilters } from "@/components/dashboard/ticket-filters";
-import { TicketList } from "@/components/tickets/ticket-list";
+import { TicketsClient } from "@/components/tickets/tickets-client";
 import { getCurrentUser } from "@/services/auth.service";
-import { getTicketCounts } from "@/services/ticket.service";
+import { getTicketCounts, getAllTickets } from "@/services/ticket.service";
 import { getDevelopers } from "@/services/profile.service";
 import { ExportButtons } from "@/components/dashboard/export-buttons";
 import { ticketStatuses, type ActiveTab } from "@/types/ticket.types";
@@ -43,10 +41,11 @@ export default async function TicketsPage({
     redirect("/login");
   }
 
-  const [params, ticketCounts, developersRes] = await Promise.all([
+  const [params, ticketCounts, developersRes, allTicketsRes] = await Promise.all([
     searchParams,
     getTicketCounts(),
     getDevelopers(),
+    getAllTickets(),
   ]);
 
   if (ticketCounts.error || !ticketCounts.data) {
@@ -56,6 +55,7 @@ export default async function TicketsPage({
   const counts = ticketCounts.data;
   const activeTab = parseTab(params.tab);
   const developers = developersRes.data || [];
+  const tickets = (allTicketsRes.data || []) as Record<string, unknown>[];
 
   return (
     <DashboardShell userEmail={user.email ?? "Authenticated user"}>
@@ -69,18 +69,14 @@ export default async function TicketsPage({
             <ExportButtons />
           </div>
         </div>
-        <DashboardTabs activeTab={activeTab} counts={counts}>
-          <div className="space-y-4">
-            <TicketFilters developers={developers} />
-            <TicketList 
-              status={activeTab} 
-              search={params.search} 
-              priority={params.priority} 
-              developer={params.developer}
-              userId={user.id}
-            />
-          </div>
-        </DashboardTabs>
+        
+        <TicketsClient 
+          initialTab={activeTab} 
+          tickets={tickets} 
+          counts={counts} 
+          developers={developers} 
+          currentUserId={user.id} 
+        />
       </div>
     </DashboardShell>
   );

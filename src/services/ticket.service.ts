@@ -214,6 +214,63 @@ export async function getTicketsByStatus(
   return { data, error: null };
 }
 
+export async function getAllTickets(
+  filters?: { search?: string; priority?: string; developer?: string }
+) {
+  const supabase = await createClient();
+  let query = supabase
+    .from("tickets")
+    .select(`
+      id,
+      ticket_no,
+      title,
+      description,
+      priority,
+      status,
+      created_by,
+      assigned_to,
+      created_at,
+      accepted_at,
+      completed_at,
+      profiles:created_by (
+        full_name,
+        email
+      ),
+      assignee:assigned_to (
+        full_name,
+        email
+      ),
+      completion_logs (
+        hours_taken,
+        completed_by,
+        profiles:completed_by (
+          full_name
+        )
+      )
+    `)
+    .order("created_at", { ascending: false });
+
+  if (filters?.search) {
+    query = query.or(`title.ilike.%${filters.search}%,ticket_no.ilike.%${filters.search}%`);
+  }
+  
+  if (filters?.priority) {
+    query = query.eq("priority", filters.priority);
+  }
+
+  if (filters?.developer) {
+    query = query.eq("assigned_to", filters.developer);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data, error: null };
+}
+
 export async function getTicketById(id: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
