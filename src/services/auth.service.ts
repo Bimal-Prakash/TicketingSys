@@ -81,7 +81,7 @@ export async function resetPasswordForEmail(input: ForgotPasswordInput) {
   // The redirect URL should point to our auth callback.
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL 
     || (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "https://ticketing-sys-theta.vercel.app");
-  const redirectUrl = new URL("/auth/callback", siteUrl);
+  const redirectUrl = new URL("/auth/callback?next=/reset-password", siteUrl);
 
   return supabase.auth.resetPasswordForEmail(input.email, {
     redirectTo: redirectUrl.toString(),
