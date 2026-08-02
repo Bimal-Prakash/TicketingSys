@@ -3,19 +3,11 @@ import Link from "next/link";
 import { CheckCircle2, Clock3, ListChecks, Ticket } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { StatCard } from "@/components/dashboard/stat-card";
-import { getCurrentUser } from "@/services/auth.service";
 import { getTicketCounts } from "@/services/ticket.service";
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
   const ticketCounts = await getTicketCounts();
 
   if (ticketCounts.error || !ticketCounts.data) {
@@ -25,8 +17,7 @@ export default async function DashboardPage() {
   const counts = ticketCounts.data;
 
   return (
-    <DashboardShell userEmail={user.email ?? "Authenticated user"}>
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard title="Open Tickets" value={counts.open} icon={Ticket} />
           <StatCard
@@ -60,6 +51,5 @@ export default async function DashboardPage() {
           </div>
         )}
       </div>
-    </DashboardShell>
   );
 }

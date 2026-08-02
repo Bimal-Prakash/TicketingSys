@@ -2,8 +2,6 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { TicketsClient } from "@/components/tickets/tickets-client";
 import { getCurrentUser } from "@/services/auth.service";
 import { getTicketCounts, getAllTickets } from "@/services/ticket.service";
@@ -58,8 +56,7 @@ export default async function TicketsPage({
   const tickets = (allTicketsRes.data || []) as Record<string, unknown>[];
 
   return (
-    <DashboardShell userEmail={user.email ?? "Authenticated user"}>
-      <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold tracking-tight">Tickets</h1>
           <div className="flex items-center gap-2">
@@ -77,7 +74,6 @@ export default async function TicketsPage({
           developers={developers} 
           currentUserId={user.id} 
         />
-      </div>
-    </DashboardShell>
+    </div>
   );
 }
