@@ -83,6 +83,8 @@ export async function resetPasswordForEmail(input: ForgotPasswordInput) {
     || (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "https://ticketing-sys-theta.vercel.app");
   const redirectUrl = new URL("/auth/callback?next=/reset-password", siteUrl);
 
+  console.log("SENDING REDIRECT URL TO SUPABASE:", redirectUrl.toString());
+
   return supabase.auth.resetPasswordForEmail(input.email, {
     redirectTo: redirectUrl.toString(),
   });
