@@ -59,5 +59,18 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
+  // CATCH-ALL FOR SUPABASE ROUTING BUGS:
+  // Since you are using the default Supabase SMTP, you cannot edit the email templates.
+  // Supabase is aggressively stripping our callback URL and redirecting you to `/` with the `?code=...` parameter.
+  // So if we see a `code` parameter on any page other than the callback, we will manually forward you there!
+  const code = request.nextUrl.searchParams.get("code");
+  if (code && request.nextUrl.pathname !== "/auth/callback") {
+    const callbackUrl = new URL("/auth/callback", request.url);
+    callbackUrl.searchParams.set("code", code);
+    // Force the next route to be reset-password since this bug primarily affects password resets
+    callbackUrl.searchParams.set("next", "/reset-password");
+    return NextResponse.redirect(callbackUrl);
+  }
+
   return supabaseResponse;
 }
