@@ -1,5 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
-import type { LoginInput, SignupInput } from "@/schemas/auth.schema";
+import type {
+  LoginInput,
+  SignupInput,
+  ForgotPasswordInput,
+  ResetPasswordInput,
+} from "@/schemas/auth.schema";
 import { createProfile } from "@/services/profile.service";
 
 export async function getCurrentUser() {
@@ -67,4 +72,26 @@ export async function signOut() {
   const supabase = await createClient();
 
   return supabase.auth.signOut();
+}
+
+export async function resetPasswordForEmail(input: ForgotPasswordInput) {
+  const supabase = await createClient();
+
+  // Assuming NEXT_PUBLIC_SITE_URL or Vercel URL is configured in Supabase.
+  // The redirect URL should point to our auth callback.
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL 
+    || (process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : "https://ticketing-sys-theta.vercel.app");
+  const redirectUrl = new URL("/auth/callback", siteUrl);
+
+  return supabase.auth.resetPasswordForEmail(input.email, {
+    redirectTo: redirectUrl.toString(),
+  });
+}
+
+export async function updatePassword(input: ResetPasswordInput) {
+  const supabase = await createClient();
+
+  return supabase.auth.updateUser({
+    password: input.password,
+  });
 }
